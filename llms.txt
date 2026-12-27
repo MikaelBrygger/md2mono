@@ -1,0 +1,33 @@
+# md2mono
+
+> A zero-dependency, client-side web tool and ES module that converts Markdown documents into clean, fixed-width monospace and ASCII text without ANSI escape codes.
+
+## URLs
+
+- [Web Converter](https://md2mono.com/): Interactive side-by-side Markdown to Monospace converter.
+- [Documentation & Use Cases](https://md2mono.com/docs/): Overview, use cases, examples, and JavaScript API reference.
+
+## Key Features
+
+- Exact character-width wrapping (20–200 ch, or unlimited via `None`) using `Intl.Segmenter` for accurate Unicode, emoji, and CJK width calculation.
+- Three output styles: `unicode` (box-drawing characters), `ascii` (`+`, `-`, `|`), and `minimal` (borderless).
+- Full GFM table support with column alignment, proportional column shrinking, cell wrapping, and optional row dividers.
+- Configurable link handling (`footnotes`, `inline`, `hide`), emphasis preservation, bullet styles, task list markers, and code block wrapping.
+- 100% client-side execution with zero external dependencies.
+
+## Programmatic Usage (ES Module)
+
+```js
+import { markdownToMonospace } from './src/index.js';
+
+const { text, effectiveWidth } = markdownToMonospace('# Title\n\nParagraph', {
+  maxWidth: 72,
+  style: 'unicode',
+  linkStyle: 'footnotes',
+  keepEmphasis: true,
+  keepInlineCode: true,
+  bulletStyle: 'auto',
+  taskStyle: 'brackets',
+  tableRowDividers: false,
+  wrapCode: true,
+});

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>md2mono — Markdown to Monospace & ASCII Converter</title>
+  <meta name="description" content="Convert Markdown documents, tables, lists, and code blocks into clean, fixed-width monospace and ASCII text with zero ANSI codes. Runs locally in your browser." />
+  <link rel="canonical" href="https://md2mono.com/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://md2mono.com/" />
+  <meta property="og:title" content="md2mono — Markdown to Monospace & ASCII Converter" />
+  <meta property="og:description" content="Convert full Markdown documents into clean, fixed-width monospace text with exact character wrapping and zero ANSI codes." />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="md2mono — Markdown to Monospace & ASCII Converter" />
+  <meta name="twitter:description" content="Convert full Markdown documents into clean, fixed-width monospace text with exact character wrapping and zero ANSI codes." />
+
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "md2mono",
+      "url": "https://md2mono.com/",
+      "description": "Free client-side tool that converts Markdown documents and tables into clean, fixed-width monospace and ASCII text without ANSI escape codes.",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    }
+  </script>
+
+  <script>
+    (function () {
+      const saved = localStorage.getItem('theme');
+      const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+      document.documentElement.dataset.theme = saved || (prefersLight ? 'light' : 'dark');
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-main">
+      <div class="brand">md<span>2</span>mono</div>
+      <div class="topbar-actions">
+        <a href="./docs/" class="nav-link">Docs</a>
+        <button type="button" id="settingsBtn" class="mobile-only" aria-expanded="false" aria-controls="controlsPanel">
+          Settings
+        </button>
+        <button type="button" id="themeBtn" class="icon-btn" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div id="controlsPanel" class="controls">
+      <div class="control-group">
+        <label class="control" for="widthInput">
+          <span>Width</span>
+          <input id="widthInput" type="number" min="20" max="200" value="72" placeholder="∞" />
+        </label>
+        <div class="presets" role="group" aria-label="Width presets">
+          <button type="button" data-width="60">60</button>
+          <button type="button" data-width="72" class="active">72</button>
+          <button type="button" data-width="80">80</button>
+          <button type="button" data-width="100">100</button>
+          <button type="button" data-width="none">None</button>
+        </div>
+      </div>
+
+      <label class="control">
+        <span>Style</span>
+        <select id="styleSelect">
+          <option value="unicode" selected>Unicode</option>
+          <option value="ascii">ASCII</option>
+          <option value="minimal">Minimal</option>
+        </select>
+      </label>
+
+      <label class="control">
+        <span>Links</span>
+        <select id="linkSelect">
+          <option value="footnotes" selected>Footnotes</option>
+          <option value="inline">Inline</option>
+          <option value="hide">Hide URL</option>
+        </select>
+      </label>
+
+      <label class="control checkbox">
+        <input id="emphasisCheck" type="checkbox" checked />
+        <span>Emphasis</span>
+      </label>
+
+      <div class="popover-wrap">
+        <button type="button" id="optionsBtn" aria-expanded="false" aria-controls="optionsPopover">
+          Options ▾
+        </button>
+        <div id="optionsPopover" class="popover hidden" role="dialog" aria-label="Formatting options">
+          <label class="popover-row">
+            <span>Bullets</span>
+            <select id="bulletSelect">
+              <option value="auto" selected>Auto</option>
+              <option value="•">• Dot</option>
+              <option value="-">- Hyphen</option>
+              <option value="*">* Asterisk</option>
+              <option value="–">– En dash</option>
+            </select>
+          </label>
+          <label class="popover-row">
+            <span>Task lists</span>
+            <select id="taskSelect">
+              <option value="brackets" selected>[x] / [ ]</option>
+              <option value="unicode">☑ / ☐</option>
+              <option value="check">✓ / ·</option>
+            </select>
+          </label>
+          <div class="popover-sep"></div>
+          <label class="popover-check">
+            <input id="rowDividersCheck" type="checkbox" />
+            <span>Table row dividers</span>
+          </label>
+          <label class="popover-check">
+            <input id="wrapCodeCheck" type="checkbox" checked />
+            <span>Wrap code blocks</span>
+          </label>
+          <label class="popover-check">
+            <input id="inlineCodeCheck" type="checkbox" checked />
+            <span>Keep `inline code`</span>
+          </label>
+        </div>
+      </div>
+
+      <span class="divider desktop-only" aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <div id="notice" class="notice hidden" role="status"></div>
+
+  <nav class="mobile-tabs" aria-label="Editor views">
+    <button type="button" data-tab="input" class="active">Markdown</button>
+    <button type="button" data-tab="output">Monospace</button>
+  </nav>
+
+  <main class="workspace">
+    <section class="pane active" data-pane="input">
+      <div class="pane-header">
+        <span class="pane-title">Markdown</span>
+        <div class="pane-actions">
+          <button type="button" id="pasteBtn">Paste</button>
+          <button type="button" id="clearBtn" class="ghost">Clear</button>
+        </div>
+      </div>
+      <textarea id="mdInput" class="input-area" spellcheck="false" placeholder="Paste or type Markdown here..."></textarea>
+    </section>
+
+    <section class="pane" data-pane="output">
+      <div class="pane-header">
+        <span class="pane-title">Monospace <span id="effectiveWidthLabel" class="badge">72 ch</span></span>
+        <div class="pane-actions">
+          <button type="button" id="copyBtn" class="primary">Copy</button>
+        </div>
+      </div>
+      <div class="output-wrap">
+        <div id="ruler" class="ruler" aria-hidden="true"></div>
+        <textarea id="monoOutput" class="output-area" readonly spellcheck="false"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="ui/app.js"></script>
+</body>
+</html>

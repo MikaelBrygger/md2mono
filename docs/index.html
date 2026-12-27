@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Documentation & Use Cases — md2mono</title>
+  <meta name="description" content="Learn how to use md2mono to convert Markdown tables, lists, and documents into clean fixed-width monospace and ASCII text for Slack, Git, email, and plain-text workflows." />
+  <link rel="canonical" href="https://md2mono.com/docs/" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://md2mono.com/docs/" />
+  <meta property="og:title" content="Documentation & Use Cases — md2mono" />
+  <meta property="og:description" content="Use cases, before/after examples, and ES module API reference for md2mono." />
+
+  <script>
+    (function () {
+      const saved = localStorage.getItem('theme');
+      const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
+      document.documentElement.dataset.theme = saved || (prefersLight ? 'light' : 'dark');
+    })();
+  </script>
+  <link rel="stylesheet" href="../style.css" />
+</head>
+<body class="docs-page">
+  <header class="topbar">
+    <div class="topbar-main">
+      <a href="../" class="brand brand-link">md<span>2</span>mono</a>
+      <div class="topbar-actions">
+        <a href="../" class="nav-link">← Open Converter</a>
+        <button type="button" id="themeBtn" class="icon-btn" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="docs-main">
+    <h1>md2mono Documentation</h1>
+    <p class="docs-lead">
+      Convert full Markdown documents into clean, fixed-width monospace and ASCII text—with zero ANSI escape codes and zero external dependencies. Everything runs locally in your browser.
+    </p>
+
+    <h2>Common Use Cases</h2>
+    <div class="docs-grid">
+      <div class="docs-card">
+        <h3>Slack, Discord & Teams</h3>
+        <p>Chat platforms rarely render Markdown tables. Convert tables to Unicode or ASCII and paste them inside a code block so columns stay aligned for everyone.</p>
+      </div>
+      <div class="docs-card">
+        <h3>Git Commits & Code Comments</h3>
+        <p>Format release notes, docstrings, and commit bodies to an exact 72- or 80-character line width matching standard coding conventions.</p>
+      </div>
+      <div class="docs-card">
+        <h3>Plain-Text Emails & Tickets</h3>
+        <p>Turn structured notes into readable plain text for mailing lists, CRM notes, and support tickets. Footnote mode keeps long URLs out of the way.</p>
+      </div>
+      <div class="docs-card">
+        <h3>Cleaning Up LLM Outputs</h3>
+        <p>AI assistants output Markdown by default. Paste ChatGPT, Claude, or Gemini responses into md2mono to get clean plain text ready for any text field.</p>
+      </div>
+    </div>
+
+    <h2>Before & After Example</h2>
+    <p>Markdown input:</p>
+    <pre><code>## Release Summary
+
+- [x] Character-exact wrapping (Unicode & emoji aware)
+- [ ] Optional CLI package
+
+| Target | Recommended Width | Style |
+| :--- | ---: | :--- |
+| Git commit | 72 | ASCII |
+| Slack / Discord | 60 | Unicode |</code></pre>
+
+    <p>Monospace output (<code>Width: 60</code>, <code>Style: Unicode</code>):</p>
+    <pre><code>Release Summary
+───────────────
+
+[x] Character-exact wrapping (Unicode & emoji aware)
+[ ] Optional CLI package
+
+┌─────────────────┬───────────────────┬─────────┐
+│ Target          │ Recommended Width │ Style   │
+├─────────────────┼───────────────────┼─────────┤
+│ Git commit      │                72 │ ASCII   │
+│ Slack / Discord │                60 │ Unicode │
+└─────────────────┴───────────────────┴─────────┘</code></pre>
+
+    <h2>Formatting Options</h2>
+    <ul>
+      <li><strong>Width:</strong> Set an exact character limit (<code>20–200</code>), pick a preset (<code>60</code>, <code>72</code>, <code>80</code>, <code>100</code>), or choose <code>None</code> for unlimited line width. Wide tables automatically expand the minimum width so columns never collapse.</li>
+      <li><strong>Style:</strong> Switch between <code>Unicode</code> (box-drawing characters), <code>ASCII</code> (<code>+</code>, <code>-</code>, <code>|</code>), and <code>Minimal</code> (borderless).</li>
+      <li><strong>Links:</strong> Collect URLs as numbered <code>Footnotes</code> at the bottom, place them <code>Inline</code>, or <code>Hide URL</code>.</li>
+      <li><strong>Options Menu:</strong> Customize bullet symbols, task list markers (<code>[x]</code>, <code>☑</code>, <code>✓</code>), table row dividers, code block wrapping, and inline code backticks.</li>
+    </ul>
+
+    <h2>JavaScript ES Module API</h2>
+    <p>The core layout engine in <code>src/</code> has zero DOM or third-party dependencies and runs in both browsers and Node.js:</p>
+    <pre><code>import { markdownToMonospace } from './src/index.js';
+
+const { text, effectiveWidth } = markdownToMonospace(markdownString, {
+  maxWidth: 72,          // number or null for unlimited
+  style: 'unicode',      // 'unicode' | 'ascii' | 'minimal'
+  linkStyle: 'footnotes',// 'footnotes' | 'inline' | 'hide'
+  keepEmphasis: true,
+  keepInlineCode: true,
+  bulletStyle: 'auto',   // 'auto' | '•' | '-' | '*' | '–'
+  taskStyle: 'brackets', // 'brackets' | 'unicode' | 'check'
+  tableRowDividers: false,
+  wrapCode: true,
+});</code></pre>
+
+    <footer class="docs-footer">
+      <span>md2mono — client-side, zero-dependency Markdown to monospace converter</span>
+      <span><a href="../">Converter</a> · <a href="../llms.txt">llms.txt</a></span>
+    </footer>
+  </main>
+
+  <script>
+    const themeBtn = document.getElementById('themeBtn');
+    function syncThemeButton() {
+      const isLight = document.documentElement.dataset.theme === 'light';
+      const label = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+      themeBtn.setAttribute('aria-label', label);
+      themeBtn.setAttribute('title', label);
+    }
+    themeBtn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      localStorage.setItem('theme', next);
+      syncThemeButton();
+    });
+    syncThemeButton();
+  </script>
+</body>
+</html>
