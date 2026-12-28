@@ -107,6 +107,18 @@
         </button>
         <div id="optionsPopover" class="popover hidden" role="dialog" aria-label="Formatting options">
           <label class="popover-row">
+            <span>Preset</span>
+            <select id="presetSelect">
+              <option value="default" selected>Default</option>
+              <option value="slack">Slack / Discord</option>
+              <option value="git">Git Commit</option>
+              <option value="email">Plain Email</option>
+              <option value="narrow">Thermal / Narrow</option>
+              <option value="custom" disabled>Custom</option>
+            </select>
+          </label>
+          <div class="popover-sep"></div>
+          <label class="popover-row">
             <span>Bullets</span>
             <select id="bulletSelect">
               <option value="auto" selected>Auto</option>
@@ -138,7 +150,6 @@
             <span>Keep `inline code`</span>
           </label>
         </div>
-      </div>
 
       <span class="divider desktop-only" aria-hidden="true"></span>
     </div>
@@ -167,6 +178,8 @@
       <div class="pane-header">
         <span class="pane-title">Monospace <span id="effectiveWidthLabel" class="badge">72 ch</span></span>
         <div class="pane-actions">
+          <button type="button" id="downloadBtn" class="ghost" title="Download as .txt">Download</button>
+          <button type="button" id="copyCodeBtn" title="Copy wrapped in triple backticks for Slack/Discord">Copy ```</button>
           <button type="button" id="copyBtn" class="primary">Copy</button>
         </div>
       </div>

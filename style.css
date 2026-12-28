@@ -723,3 +723,10 @@ body.docs-page {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* Drag & drop highlight */
+.input-area.drag-over {
+  outline: 2px dashed var(--accent);
+  outline-offset: -8px;
+  background: var(--pane-header-bg);
+}

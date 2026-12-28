@@ -162,6 +162,19 @@ function renderBlocks(blocks, width, options, footnotes) {
         break;
       }
 
+      case 'callout': {
+        const prefix = style === 'ascii' ? '| ' : style === 'minimal' ? '  ' : '│ ';
+        const innerWidth = isUnlimited ? null : Math.max(4, width - 2);
+        const inner = renderBlocks(block.blocks, innerWidth, options, footnotes);
+        const innerLines = inner ? inner.split('\n') : [];
+        const header = `${prefix}[${block.kind}]`;
+        rendered = [
+          header,
+          ...innerLines.map((l) => (l ? prefix + l : prefix.trimEnd())),
+        ].join('\n');
+        break;
+      }
+
       case 'code': {
         const rawLines = block.content.split('\n');
         if (style === 'minimal') {

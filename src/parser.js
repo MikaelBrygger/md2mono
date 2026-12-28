@@ -132,17 +132,36 @@ export function parseMarkdown(markdown) {
       continue;
     }
 
-    // Blockquote
+    // Blockquote & GitHub Callouts ([!NOTE], [!TIP], [!IMPORTANT], [!WARNING], [!CAUTION])
     if (isBlockquote(line)) {
       const quoteLines = [];
       while (i < lines.length && isBlockquote(lines[i])) {
         quoteLines.push(lines[i].replace(/^\s*>\s?/, ''));
         i++;
       }
-      blocks.push({
-        type: 'blockquote',
-        blocks: parseMarkdown(quoteLines.join('\n')),
-      });
+
+      const calloutMatch = quoteLines[0]?.match(
+        /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i
+      );
+
+      if (calloutMatch) {
+        const kind = calloutMatch[1].toUpperCase();
+        const restOfFirstLine = calloutMatch[2].trim();
+        const bodyLines = restOfFirstLine
+          ? [restOfFirstLine, ...quoteLines.slice(1)]
+          : quoteLines.slice(1);
+
+        blocks.push({
+          type: 'callout',
+          kind,
+          blocks: parseMarkdown(bodyLines.join('\n')),
+        });
+      } else {
+        blocks.push({
+          type: 'blockquote',
+          blocks: parseMarkdown(quoteLines.join('\n')),
+        });
+      }
       continue;
     }
 
