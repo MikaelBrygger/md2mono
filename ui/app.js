@@ -432,3 +432,21 @@ syncThemeButton();
 loadSettings();
 mdInput.value = SAMPLE_MD;
 update();
+
+// Register Service Worker for offline / PWA support
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Ignore registration errors (e.g. file:// protocol)
+    });
+  });
+}
+
+// Register Service Worker for offline / PWA support
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // Ignore registration errors (e.g. file:// protocol)
+    });
+  });
+}
