@@ -1,0 +1,42 @@
+{
+  "name": "md2mono",
+  "version": "1.0.0",
+  "description": "Zero-dependency tool that converts Markdown documents and tables into clean, fixed-width monospace and ASCII text with zero ANSI codes.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "md2mono": "./bin/md2mono.js"
+  },
+  "files": [
+    "src/",
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "markdown",
+    "monospace",
+    "ascii",
+    "plain-text",
+    "table",
+    "cli",
+    "formatter",
+    "gfm"
+  ],
+  "author": "Mikael Brygger",
+  "license": "MIT",
+  "homepage": "[https://md2mono.com](https://md2mono.com)",
+  "repository": {
+    "type": "git",
+    "url": "git+[https://github.com/MikaelBrygger/md2mono.git](https://github.com/MikaelBrygger/md2mono.git)"
+  },
+  "bugs": {
+    "url": "[https://github.com/MikaelBrygger/md2mono/issues](https://github.com/MikaelBrygger/md2mono/issues)"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
