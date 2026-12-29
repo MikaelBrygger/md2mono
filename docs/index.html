@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Documentation & Use Cases — md2mono</title>
-  <meta name="description" content="Learn how to use md2mono to convert Markdown tables, lists, and documents into clean fixed-width monospace and ASCII text for Slack, Git, email, and plain-text workflows." />
-  <link rel="canonical" href="https://md2mono.com/docs/" />
+  <meta name="description" content="Learn how to use md2mono to convert Markdown tables, lists, callouts, and documents into clean fixed-width monospace and ASCII text via web app, CLI, or JavaScript API." />
+  <link rel="canonical" href="[https://md2mono.com/docs/](https://md2mono.com/docs/)" />
 
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://md2mono.com/docs/" />
+  <meta property="og:url" content="[https://md2mono.com/docs/](https://md2mono.com/docs/)" />
   <meta property="og:title" content="Documentation & Use Cases — md2mono" />
-  <meta property="og:description" content="Use cases, before/after examples, and ES module API reference for md2mono." />
+  <meta property="og:description" content="Use cases, presets, element-by-element controls, CLI usage, and ES module API reference for md2mono." />
 
   <script>
     (function () {
@@ -20,6 +20,7 @@
     })();
   </script>
   <link rel="stylesheet" href="../style.css" />
+  <link rel="icon" href="../icon.svg" type="image/svg+xml" />
 </head>
 <body class="docs-page">
   <header class="topbar">
@@ -43,14 +44,14 @@
   <main class="docs-main">
     <h1>md2mono Documentation</h1>
     <p class="docs-lead">
-      Convert full Markdown documents into clean, fixed-width monospace and ASCII text—with zero ANSI escape codes and zero external dependencies. Everything runs locally in your browser.
+      Convert full Markdown documents—or just specific elements like tables—into clean, fixed-width monospace and ASCII text with zero ANSI escape codes and zero dependencies. Runs locally in your browser (with offline PWA support) or via CLI.
     </p>
 
     <h2>Common Use Cases</h2>
     <div class="docs-grid">
       <div class="docs-card">
         <h3>Slack, Discord & Teams</h3>
-        <p>Chat platforms rarely render Markdown tables. Convert tables to Unicode or ASCII and paste them inside a code block so columns stay aligned for everyone.</p>
+        <p>Chat platforms rarely render Markdown tables. Use <strong>Tables only</strong> to keep your regular Markdown intact while converting and wrapping tables in <code>```</code> code blocks, or copy the full document with <strong>Copy ```</strong>.</p>
       </div>
       <div class="docs-card">
         <h3>Git Commits & Code Comments</h3>
@@ -58,11 +59,11 @@
       </div>
       <div class="docs-card">
         <h3>Plain-Text Emails & Tickets</h3>
-        <p>Turn structured notes into readable plain text for mailing lists, CRM notes, and support tickets. Footnote mode keeps long URLs out of the way.</p>
+        <p>Turn structured notes and GitHub callouts (<code>[!NOTE]</code>, <code>[!TIP]</code>, <code>[!WARNING]</code>) into readable plain text. Footnote mode keeps long URLs out of the way.</p>
       </div>
       <div class="docs-card">
         <h3>Cleaning Up LLM Outputs</h3>
-        <p>AI assistants output Markdown by default. Paste ChatGPT, Claude, or Gemini responses into md2mono to get clean plain text ready for any text field.</p>
+        <p>AI assistants output Markdown by default. Paste ChatGPT, Claude, or Gemini responses into md2mono—or drop a <code>.md</code> file directly into the editor—to get clean plain text.</p>
       </div>
     </div>
 
@@ -71,7 +72,7 @@
     <pre><code>## Release Summary
 
 - [x] Character-exact wrapping (Unicode & emoji aware)
-- [ ] Optional CLI package
+- [x] CLI & npm package (`npx md2mono`)
 
 | Target | Recommended Width | Style |
 | :--- | ---: | :--- |
@@ -83,7 +84,7 @@
 ───────────────
 
 [x] Character-exact wrapping (Unicode & emoji aware)
-[ ] Optional CLI package
+[x] CLI & npm package (`npx md2mono`)
 
 ┌─────────────────┬───────────────────┬─────────┐
 │ Target          │ Recommended Width │ Style   │
@@ -92,28 +93,48 @@
 │ Slack / Discord │                60 │ Unicode │
 └─────────────────┴───────────────────┴─────────┘</code></pre>
 
-    <h2>Formatting Options</h2>
+    <h2>Formatting Options & Presets</h2>
     <ul>
-      <li><strong>Width:</strong> Set an exact character limit (<code>20–200</code>), pick a preset (<code>60</code>, <code>72</code>, <code>80</code>, <code>100</code>), or choose <code>None</code> for unlimited line width. Wide tables automatically expand the minimum width so columns never collapse.</li>
+      <li><strong>Width:</strong> Set an exact character limit (<code>20–200</code>), pick a quick preset (<code>60</code>, <code>72</code>, <code>80</code>, <code>100</code>), or choose <code>None</code> for unlimited line width. Wide tables automatically expand the minimum width so columns never collapse.</li>
       <li><strong>Style:</strong> Switch between <code>Unicode</code> (box-drawing characters), <code>ASCII</code> (<code>+</code>, <code>-</code>, <code>|</code>), and <code>Minimal</code> (borderless).</li>
       <li><strong>Links:</strong> Collect URLs as numbered <code>Footnotes</code> at the bottom, place them <code>Inline</code>, or <code>Hide URL</code>.</li>
-      <li><strong>Options Menu:</strong> Customize bullet symbols, task list markers (<code>[x]</code>, <code>☑</code>, <code>✓</code>), table row dividers, code block wrapping, and inline code backticks.</li>
+      <li><strong>Presets:</strong> One-click profiles in <strong>Options</strong> for <code>Default</code>, <code>Slack / Discord</code>, <code>Git Commit</code>, <code>Plain Email</code>, <code>Thermal / Narrow</code>, and <code>Tables only</code> (keeps your width and Markdown formatting while converting and wrapping tables in <code>```</code>).</li>
+      <li><strong>Table & Code Controls:</strong> Toggle table row dividers, wrap converted tables in <code>```</code> code blocks, customize bullet/task markers (<code>[x]</code>, <code>☑</code>, <code>✓</code>), and wrap long code lines.</li>
+      <li><strong>Elements (Advanced):</strong> Expand the <em>Elements (Advanced)</em> section in <strong>Options</strong> to toggle conversion individually for tables, headings (<code>#</code>), lists & tasks, quotes & callouts, code blocks, horizontal rules, and inline code.</li>
+      <li><strong>Workflow & Offline Support:</strong> Settings are saved automatically in <code>localStorage</code>. Drag & drop <code>.md</code>/<code>.txt</code> files into the editor, export as <code>.txt</code>, or install md2mono as an offline-ready PWA from your browser.</li>
     </ul>
 
+    <h2>CLI Usage</h2>
+    <p>Run directly from your terminal with <code>npx</code> (requires Node.js 18+):</p>
+    <pre><code>npx md2mono README.md
+npx md2mono README.md --width 72 --style ascii
+npx md2mono notes.md --preset git -o notes.txt
+npx md2mono report.md --preset tables-only
+cat README.md | npx md2mono --preset slack</code></pre>
+
     <h2>JavaScript ES Module API</h2>
-    <p>The core layout engine in <code>src/</code> has zero DOM or third-party dependencies and runs in both browsers and Node.js:</p>
-    <pre><code>import { markdownToMonospace } from './src/index.js';
+    <p>Install via <code>npm install md2mono</code>. The core layout engine has zero DOM or third-party dependencies and runs in both browsers and Node.js:</p>
+    <pre><code>import { markdownToMonospace } from 'md2mono';
 
 const { text, effectiveWidth } = markdownToMonospace(markdownString, {
-  maxWidth: 72,          // number or null for unlimited
-  style: 'unicode',      // 'unicode' | 'ascii' | 'minimal'
-  linkStyle: 'footnotes',// 'footnotes' | 'inline' | 'hide'
+  maxWidth: 72,                // number or null for unlimited
+  style: 'unicode',            // 'unicode' | 'ascii' | 'minimal'
+  linkStyle: 'footnotes',      // 'footnotes' | 'inline' | 'hide'
   keepEmphasis: true,
   keepInlineCode: true,
-  bulletStyle: 'auto',   // 'auto' | '•' | '-' | '*' | '–'
-  taskStyle: 'brackets', // 'brackets' | 'unicode' | 'check'
+  bulletStyle: 'auto',         // 'auto' | '•' | '-' | '*' | '–'
+  taskStyle: 'brackets',       // 'brackets' | 'unicode' | 'check'
   tableRowDividers: false,
+  wrapTablesInCodeBlock: false,// wrap converted tables in ``` fences
   wrapCode: true,
+  elements: {                  // set false to preserve original Markdown
+    tables: true,
+    headings: true,
+    lists: true,
+    blockquotes: true,
+    codeBlocks: true,
+    hr: true,
+  },
 });</code></pre>
 
     <footer class="docs-footer">
