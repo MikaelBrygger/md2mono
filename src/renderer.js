@@ -4,6 +4,15 @@ import { renderTable, getTableMinWidth } from './table.js';
 
 const DEFAULT_HR_WIDTH = 48;
 
+const DEFAULT_ELEMENTS = {
+  tables: true,
+  headings: true,
+  lists: true,
+  blockquotes: true,
+  codeBlocks: true,
+  hr: true,
+};
+
 const TASK_MARKERS = {
   brackets: { checked: '[x] ', unchecked: '[ ] ' },
   unicode: { checked: '☑ ', unchecked: '☐ ' },
@@ -56,20 +65,36 @@ function processInline(text, options, footnotes) {
   return out;
 }
 
-function findMinDocumentWidth(blocks, style) {
+function findMinDocumentWidth(blocks, style, elements) {
   let minW = 0;
   for (const block of blocks) {
-    if (block.type === 'table') {
+    if (block.type === 'table' && elements.tables) {
       minW = Math.max(minW, getTableMinWidth(block.headers.length, style));
-    } else if (block.type === 'blockquote') {
-      minW = Math.max(minW, findMinDocumentWidth(block.blocks, style) + 2);
+    } else if (block.type === 'blockquote' || block.type === 'callout') {
+      minW = Math.max(minW, findMinDocumentWidth(block.blocks, style, elements) + 2);
     }
   }
   return minW;
 }
 
+function renderMarkdownTable(block) {
+  const aligns = block.alignments || block.headers.map(() => 'left');
+  const alignRow = aligns.map((a) => {
+    if (a === 'center') return ':---:';
+    if (a === 'right') return '---:';
+    if (a === 'left') return ':---';
+    return '---';
+  });
+  const lines = [
+    `| ${block.headers.join(' | ')} |`,
+    `| ${alignRow.join(' | ')} |`,
+    ...block.rows.map((r) => `| ${r.join(' | ')} |`),
+  ];
+  return lines.join('\n');
+}
+
 function renderBlocks(blocks, width, options, footnotes) {
-  const { style } = options;
+  const { style, elements: el } = options;
   const isUnlimited = !width || !Number.isFinite(width);
   const parts = [];
 
@@ -78,6 +103,11 @@ function renderBlocks(blocks, width, options, footnotes) {
 
     switch (block.type) {
       case 'heading': {
+        if (!el.headings) {
+          rendered = `${'#'.repeat(block.level)} ${block.text}`;
+          break;
+        }
+
         const clean = processInline(block.text, options, footnotes);
         const text = block.level === 1 ? clean.toUpperCase() : clean;
 
@@ -108,6 +138,10 @@ function renderBlocks(blocks, width, options, footnotes) {
       }
 
       case 'hr': {
+        if (!el.hr) {
+          rendered = '---';
+          break;
+        }
         const hrWidth = isUnlimited ? DEFAULT_HR_WIDTH : width;
         if (style === 'unicode') rendered = '─'.repeat(hrWidth);
         else if (style === 'ascii') rendered = '-'.repeat(hrWidth);
@@ -116,6 +150,31 @@ function renderBlocks(blocks, width, options, footnotes) {
       }
 
       case 'list': {
+        const listLines = [];
+
+        if (!el.lists) {
+          for (const item of block.items) {
+            const indentStr = '  '.repeat(item.indent);
+            let marker;
+            if (item.checked !== null) {
+              marker = item.checked ? '- [x] ' : '- [ ] ';
+            } else if (item.ordered) {
+              marker = `${item.marker} `;
+            } else {
+              marker = '- ';
+            }
+            const prefix = indentStr + marker;
+            const hanging = ' '.repeat(displayWidth(prefix));
+            const wrapLimit = isUnlimited ? null : Math.max(4, width - displayWidth(prefix));
+            const wrapped = wrapText(item.text, wrapLimit);
+            wrapped.forEach((line, idx) => {
+              listLines.push((idx === 0 ? prefix : hanging) + line);
+            });
+          }
+          rendered = listLines.join('\n');
+          break;
+        }
+
         const bullets =
           options.bulletStyle && options.bulletStyle !== 'auto'
             ? [options.bulletStyle]
@@ -123,7 +182,6 @@ function renderBlocks(blocks, width, options, footnotes) {
               ? ['•', '◦', '▪']
               : ['-', '*', '+'];
         const taskSet = TASK_MARKERS[options.taskStyle] || TASK_MARKERS.brackets;
-        const listLines = [];
 
         for (const item of block.items) {
           const indentStr = '  '.repeat(item.indent);
@@ -152,7 +210,7 @@ function renderBlocks(blocks, width, options, footnotes) {
       }
 
       case 'blockquote': {
-        const prefix = style === 'unicode' ? '│ ' : '> ';
+        const prefix = !el.blockquotes ? '> ' : style === 'unicode' ? '│ ' : '> ';
         const innerWidth = isUnlimited ? null : Math.max(4, width - 2);
         const inner = renderBlocks(block.blocks, innerWidth, options, footnotes);
         rendered = inner
@@ -163,10 +221,19 @@ function renderBlocks(blocks, width, options, footnotes) {
       }
 
       case 'callout': {
-        const prefix = style === 'ascii' ? '| ' : style === 'minimal' ? '  ' : '│ ';
         const innerWidth = isUnlimited ? null : Math.max(4, width - 2);
         const inner = renderBlocks(block.blocks, innerWidth, options, footnotes);
         const innerLines = inner ? inner.split('\n') : [];
+
+        if (!el.blockquotes) {
+          rendered = [
+            `> [!${block.kind}]`,
+            ...innerLines.map((l) => (l ? `> ${l}` : '>')),
+          ].join('\n');
+          break;
+        }
+
+        const prefix = style === 'ascii' ? '| ' : style === 'minimal' ? '  ' : '│ ';
         const header = `${prefix}[${block.kind}]`;
         rendered = [
           header,
@@ -176,6 +243,11 @@ function renderBlocks(blocks, width, options, footnotes) {
       }
 
       case 'code': {
+        if (!el.codeBlocks) {
+          rendered = `\`\`\`${block.lang || ''}\n${block.content}\n\`\`\``;
+          break;
+        }
+
         const rawLines = block.content.split('\n');
         if (style === 'minimal') {
           rendered = rawLines.map((l) => '  ' + l).join('\n');
@@ -231,6 +303,11 @@ function renderBlocks(blocks, width, options, footnotes) {
       }
 
       case 'table': {
+        if (!el.tables) {
+          rendered = renderMarkdownTable(block);
+          break;
+        }
+
         const processedTable = {
           ...block,
           headers: block.headers.map((h) => processInline(h, options, footnotes)),
@@ -239,14 +316,13 @@ function renderBlocks(blocks, width, options, footnotes) {
         const { text } = renderTable(processedTable, width, style, {
           rowDividers: options.tableRowDividers,
         });
-        rendered = text;
+        rendered = options.wrapTablesInCodeBlock ? `\`\`\`\n${text}\n\`\`\`` : text;
         break;
       }
     }
 
     if (blockIdx > 0) {
-      // Extra blank line above H1 and H2 headings for clearer visual hierarchy
-      const sep = block.type === 'heading' && block.level <= 2 ? '\n\n\n' : '\n\n';
+      const sep = el.headings && block.type === 'heading' && block.level <= 2 ? '\n\n\n' : '\n\n';
       parts.push(sep + rendered);
     } else {
       parts.push(rendered);
@@ -266,12 +342,17 @@ export function renderDocument(blocks, userOptions = {}) {
     bulletStyle: 'auto',
     taskStyle: 'brackets',
     tableRowDividers: false,
+    wrapTablesInCodeBlock: false,
     wrapCode: true,
     ...userOptions,
+    elements: {
+      ...DEFAULT_ELEMENTS,
+      ...(userOptions.elements || {}),
+    },
   };
 
   const isUnlimited = !options.maxWidth || !Number.isFinite(options.maxWidth);
-  const minTableWidth = findMinDocumentWidth(blocks, options.style);
+  const minTableWidth = findMinDocumentWidth(blocks, options.style, options.elements);
   const effectiveWidth = isUnlimited ? null : Math.max(options.maxWidth, minTableWidth);
   const footnotes = [];
 

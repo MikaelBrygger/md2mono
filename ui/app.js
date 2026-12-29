@@ -11,8 +11,15 @@ const emphasisCheck = document.getElementById('emphasisCheck');
 const bulletSelect = document.getElementById('bulletSelect');
 const taskSelect = document.getElementById('taskSelect');
 const rowDividersCheck = document.getElementById('rowDividersCheck');
+const wrapTablesCodeCheck = document.getElementById('wrapTablesCodeCheck');
 const wrapCodeCheck = document.getElementById('wrapCodeCheck');
 const inlineCodeCheck = document.getElementById('inlineCodeCheck');
+const elTablesCheck = document.getElementById('elTablesCheck');
+const elHeadingsCheck = document.getElementById('elHeadingsCheck');
+const elListsCheck = document.getElementById('elListsCheck');
+const elBlockquotesCheck = document.getElementById('elBlockquotesCheck');
+const elCodeBlocksCheck = document.getElementById('elCodeBlocksCheck');
+const elHrCheck = document.getElementById('elHrCheck');
 const optionsBtn = document.getElementById('optionsBtn');
 const optionsPopover = document.getElementById('optionsPopover');
 const ruler = document.getElementById('ruler');
@@ -26,10 +33,18 @@ const controlsPanel = document.getElementById('controlsPanel');
 const tabButtons = document.querySelectorAll('.mobile-tabs button');
 const panes = document.querySelectorAll('.pane');
 
-
 let isUnlimited = false;
 let currentEffectiveWidth = 72;
 let currentFilename = 'md2mono.txt';
+
+const ALL_ELEMENTS = {
+  tables: true,
+  headings: true,
+  lists: true,
+  blockquotes: true,
+  codeBlocks: true,
+  hr: true,
+};
 
 const PRESETS = {
   default: {
@@ -41,8 +56,10 @@ const PRESETS = {
     bulletStyle: 'auto',
     taskStyle: 'brackets',
     tableRowDividers: false,
+    wrapTablesInCodeBlock: false,
     wrapCode: true,
     keepInlineCode: true,
+    elements: { ...ALL_ELEMENTS },
   },
   slack: {
     isUnlimited: false,
@@ -53,8 +70,10 @@ const PRESETS = {
     bulletStyle: 'auto',
     taskStyle: 'unicode',
     tableRowDividers: true,
+    wrapTablesInCodeBlock: false,
     wrapCode: true,
     keepInlineCode: true,
+    elements: { ...ALL_ELEMENTS },
   },
   git: {
     isUnlimited: false,
@@ -65,8 +84,10 @@ const PRESETS = {
     bulletStyle: '-',
     taskStyle: 'brackets',
     tableRowDividers: false,
+    wrapTablesInCodeBlock: false,
     wrapCode: true,
     keepInlineCode: true,
+    elements: { ...ALL_ELEMENTS },
   },
   email: {
     isUnlimited: false,
@@ -77,8 +98,10 @@ const PRESETS = {
     bulletStyle: '-',
     taskStyle: 'brackets',
     tableRowDividers: false,
+    wrapTablesInCodeBlock: false,
     wrapCode: true,
     keepInlineCode: false,
+    elements: { ...ALL_ELEMENTS },
   },
   narrow: {
     isUnlimited: false,
@@ -89,8 +112,30 @@ const PRESETS = {
     bulletStyle: '-',
     taskStyle: 'brackets',
     tableRowDividers: false,
+    wrapTablesInCodeBlock: false,
     wrapCode: true,
     keepInlineCode: true,
+    elements: { ...ALL_ELEMENTS },
+  },
+  'tables-only': {
+    preserveWidth: true,
+    style: 'unicode',
+    linkStyle: 'footnotes',
+    keepEmphasis: true,
+    bulletStyle: 'auto',
+    taskStyle: 'brackets',
+    tableRowDividers: false,
+    wrapTablesInCodeBlock: true,
+    wrapCode: true,
+    keepInlineCode: true,
+    elements: {
+      tables: true,
+      headings: false,
+      lists: false,
+      blockquotes: false,
+      codeBlocks: false,
+      hr: false,
+    },
   },
 };
 
@@ -140,6 +185,38 @@ const { text } = markdownToMonospace('# Hello\\n\\nClean monospace.', {
 \`\`\`
 `;
 
+function getElementsState() {
+  return {
+    tables: elTablesCheck.checked,
+    headings: elHeadingsCheck.checked,
+    lists: elListsCheck.checked,
+    blockquotes: elBlockquotesCheck.checked,
+    codeBlocks: elCodeBlocksCheck.checked,
+    hr: elHrCheck.checked,
+  };
+}
+
+function setElementsState(el = ALL_ELEMENTS) {
+  elTablesCheck.checked = el.tables !== false;
+  elHeadingsCheck.checked = el.headings !== false;
+  elListsCheck.checked = el.lists !== false;
+  elBlockquotesCheck.checked = el.blockquotes !== false;
+  elCodeBlocksCheck.checked = el.codeBlocks !== false;
+  elHrCheck.checked = el.hr !== false;
+}
+
+function syncDependentControls() {
+  const tablesOn = elTablesCheck.checked;
+  const listsOn = elListsCheck.checked;
+  const codeOn = elCodeBlocksCheck.checked;
+
+  rowDividersCheck.disabled = !tablesOn;
+  wrapTablesCodeCheck.disabled = !tablesOn;
+  bulletSelect.disabled = !listsOn;
+  taskSelect.disabled = !listsOn;
+  wrapCodeCheck.disabled = !codeOn;
+}
+
 function loadSettings() {
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
@@ -158,8 +235,12 @@ function loadSettings() {
     if (s.bulletStyle) bulletSelect.value = s.bulletStyle;
     if (s.taskStyle) taskSelect.value = s.taskStyle;
     if (typeof s.tableRowDividers === 'boolean') rowDividersCheck.checked = s.tableRowDividers;
+    if (typeof s.wrapTablesInCodeBlock === 'boolean') wrapTablesCodeCheck.checked = s.wrapTablesInCodeBlock;
     if (typeof s.wrapCode === 'boolean') wrapCodeCheck.checked = s.wrapCode;
     if (typeof s.keepInlineCode === 'boolean') inlineCodeCheck.checked = s.keepInlineCode;
+    if (s.elements && typeof s.elements === 'object') {
+      setElementsState(s.elements);
+    }
   } catch {
     // Ignore malformed localStorage data
   }
@@ -176,8 +257,10 @@ function saveSettings() {
       bulletStyle: bulletSelect.value,
       taskStyle: taskSelect.value,
       tableRowDividers: rowDividersCheck.checked,
+      wrapTablesInCodeBlock: wrapTablesCodeCheck.checked,
       wrapCode: wrapCodeCheck.checked,
       keepInlineCode: inlineCodeCheck.checked,
+      elements: getElementsState(),
     };
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(data));
   } catch {
@@ -188,33 +271,47 @@ function saveSettings() {
 function applyPreset(name) {
   const p = PRESETS[name];
   if (!p) return;
-  isUnlimited = p.isUnlimited;
-  widthInput.value = isUnlimited ? '' : String(p.width);
+  if (!p.preserveWidth) {
+    isUnlimited = p.isUnlimited;
+    widthInput.value = isUnlimited ? '' : String(p.width);
+  }
   styleSelect.value = p.style;
   linkSelect.value = p.linkStyle;
   emphasisCheck.checked = p.keepEmphasis;
   bulletSelect.value = p.bulletStyle;
   taskSelect.value = p.taskStyle;
   rowDividersCheck.checked = p.tableRowDividers;
+  wrapTablesCodeCheck.checked = p.wrapTablesInCodeBlock;
   wrapCodeCheck.checked = p.wrapCode;
   inlineCodeCheck.checked = p.keepInlineCode;
+  setElementsState(p.elements);
   update();
 }
 
 function syncPresetSelect() {
   const currentWidth = Number(widthInput.value) || 72;
-  const match = Object.entries(PRESETS).find(([, p]) =>
-    p.isUnlimited === isUnlimited &&
-    (isUnlimited || p.width === currentWidth) &&
-    p.style === styleSelect.value &&
-    p.linkStyle === linkSelect.value &&
-    p.keepEmphasis === emphasisCheck.checked &&
-    p.bulletStyle === bulletSelect.value &&
-    p.taskStyle === taskSelect.value &&
-    p.tableRowDividers === rowDividersCheck.checked &&
-    p.wrapCode === wrapCodeCheck.checked &&
-    p.keepInlineCode === inlineCodeCheck.checked
-  );
+  const el = getElementsState();
+  const match = Object.entries(PRESETS).find(([, p]) => {
+    const widthMatches =
+      p.preserveWidth ||
+      (p.isUnlimited === isUnlimited && (isUnlimited || p.width === currentWidth));
+    const pe = p.elements || ALL_ELEMENTS;
+    const elementsMatch = Object.keys(ALL_ELEMENTS).every((k) => el[k] === pe[k]);
+
+    return (
+      widthMatches &&
+      elementsMatch &&
+      p.style === styleSelect.value &&
+      p.linkStyle === linkSelect.value &&
+      p.keepEmphasis === emphasisCheck.checked &&
+      p.bulletStyle === bulletSelect.value &&
+      p.taskStyle === taskSelect.value &&
+      p.tableRowDividers === rowDividersCheck.checked &&
+      p.wrapTablesInCodeBlock === wrapTablesCodeCheck.checked &&
+      p.wrapCode === wrapCodeCheck.checked &&
+      p.keepInlineCode === inlineCodeCheck.checked
+    );
+  });
   presetSelect.value = match ? match[0] : 'custom';
 }
 
@@ -287,6 +384,8 @@ function updateRulerPosition() {
 }
 
 function update() {
+  syncDependentControls();
+
   const requestedWidth = isUnlimited
     ? null
     : Math.max(20, Math.min(200, Number(widthInput.value) || 72));
@@ -300,7 +399,9 @@ function update() {
     bulletStyle: bulletSelect.value,
     taskStyle: taskSelect.value,
     tableRowDividers: rowDividersCheck.checked,
+    wrapTablesInCodeBlock: wrapTablesCodeCheck.checked,
     wrapCode: wrapCodeCheck.checked,
+    elements: getElementsState(),
   };
 
   const { text, effectiveWidth } = markdownToMonospace(mdInput.value, options);
@@ -342,8 +443,15 @@ widthInput.addEventListener('input', () => {
   bulletSelect,
   taskSelect,
   rowDividersCheck,
+  wrapTablesCodeCheck,
   wrapCodeCheck,
   inlineCodeCheck,
+  elTablesCheck,
+  elHeadingsCheck,
+  elListsCheck,
+  elBlockquotesCheck,
+  elCodeBlocksCheck,
+  elHrCheck,
 ].forEach((el) => {
   el.addEventListener('input', update);
   el.addEventListener('change', update);
@@ -432,15 +540,6 @@ syncThemeButton();
 loadSettings();
 mdInput.value = SAMPLE_MD;
 update();
-
-// Register Service Worker for offline / PWA support
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./sw.js').catch(() => {
-      // Ignore registration errors (e.g. file:// protocol)
-    });
-  });
-}
 
 // Register Service Worker for offline / PWA support
 if ('serviceWorker' in navigator) {

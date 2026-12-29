@@ -61,6 +61,27 @@ const PRESETS = {
     wrapCode: true,
     keepInlineCode: true,
   },
+  'tables-only': {
+    maxWidth: 72,
+    style: 'unicode',
+    linkStyle: 'footnotes',
+    keepEmphasis: true,
+    bulletStyle: 'auto',
+    taskStyle: 'brackets',
+    tableRowDividers: false,
+    wrapTablesInCodeBlock: true,
+    wrapCode: true,
+    keepInlineCode: true,
+    elements: {
+      tables: true,
+      headings: false,
+      lists: false,
+      blockquotes: false,
+      codeBlocks: false,
+      hr: false,
+    },
+  },
+
 };
 
 function getVersion() {
@@ -79,7 +100,7 @@ Usage:
 Options:
   -w, --width <n|none>     Max line width (20-200 or "none", default: 72)
   -s, --style <type>       Box/border style: unicode, ascii, minimal
-  -p, --preset <name>      Preset: default, slack, git, email, narrow
+  -p, --preset <name>      Preset: default, slack, git, email, narrow, tables-only
   -l, --links <mode>       Link handling: footnotes, inline, hide
   -o, --output <file>      Write output to a file instead of stdout
   -v, --version            Show version number

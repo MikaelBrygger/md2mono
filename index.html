@@ -118,6 +118,7 @@
               <option value="git">Git Commit</option>
               <option value="email">Plain Email</option>
               <option value="narrow">Thermal / Narrow</option>
+              <option value="tables-only">Tables only</option>
               <option value="custom" disabled>Custom</option>
             </select>
           </label>
@@ -146,16 +147,53 @@
             <span>Table row dividers</span>
           </label>
           <label class="popover-check">
+            <input id="wrapTablesCodeCheck" type="checkbox" />
+            <span>Wrap tables in ```</span>
+          </label>
+          <label class="popover-check">
             <input id="wrapCodeCheck" type="checkbox" checked />
             <span>Wrap code blocks</span>
           </label>
-          <label class="popover-check">
-            <input id="inlineCodeCheck" type="checkbox" checked />
-            <span>Keep `inline code`</span>
-          </label>
+          <div class="popover-sep"></div>
+          <details class="popover-details">
+            <summary>Elements (Advanced)</summary>
+            <div class="popover-details-body">
+              <label class="popover-check">
+                <input id="elTablesCheck" type="checkbox" checked />
+                <span>Convert tables</span>
+              </label>
+              <label class="popover-check">
+                <input id="elHeadingsCheck" type="checkbox" checked />
+                <span>Convert headings (#)</span>
+              </label>
+              <label class="popover-check">
+                <input id="elListsCheck" type="checkbox" checked />
+                <span>Convert lists & tasks</span>
+              </label>
+              <label class="popover-check">
+                <input id="elBlockquotesCheck" type="checkbox" checked />
+                <span>Convert quotes & callouts</span>
+              </label>
+              <label class="popover-check">
+                <input id="elCodeBlocksCheck" type="checkbox" checked />
+                <span>Convert code blocks</span>
+              </label>
+              <label class="popover-check">
+                <input id="elHrCheck" type="checkbox" checked />
+                <span>Convert horizontal rules</span>
+              </label>
+              <div class="popover-sep"></div>
+              <label class="popover-check">
+                <input id="inlineCodeCheck" type="checkbox" checked />
+                <span>Keep `inline code`</span>
+              </label>
+            </div>
+          </details>
         </div>
+      </div>
 
       <span class="divider desktop-only" aria-hidden="true"></span>
+
     </div>
   </header>
 
