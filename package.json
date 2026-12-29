@@ -8,7 +8,7 @@
     ".": "./src/index.js"
   },
   "bin": {
-    "md2mono": "./bin/md2mono.js"
+    "md2mono": "bin/md2mono.js"
   },
   "files": [
     "src/",
